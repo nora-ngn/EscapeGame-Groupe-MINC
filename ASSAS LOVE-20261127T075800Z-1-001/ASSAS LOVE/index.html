@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Assas Love</title>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://unpkg.com/bootstrap/dist/css/bootstrap.min.css">
+
+  <!-- JQuery téléchargement -->
+  <script src="https://unpkg.com/jquery/dist/jquery.min.js"></script>
+  <script src="https://unpkg.com/jquery-ui/dist/jquery-ui.min.js"></script>
+
+  <!-- adapter le thème choisir :  -->
+  <link rel="stylesheet" href="https://unpkg.com/jquery-ui/dist/themes/Cupertino/jquery-ui.min.css">
+
+  <!-- ajouter balise de style -->
+  <link rel="stylesheet" href="style.css">
+
+
+</head>
+
+
+<body>
+
+  <p><button id="idStop">Stop</button></p>
+
+  <script>
+    $(document).ready(
+      function () {
+    let sceneRetour12 = null;
+let sceneRetourRythme = null;
+let sceneRetourFin = null;
+
+function creerEtatChoix() {
+  return {
+    soireeOuBu: null,     // 'theo', 'hugo', ou 'neutre'
+    invitations: null,    // 'theo', 'hugo', ou 'neutre'
+    ressenti: null,       // 'theo', 'hugo', ou 'neutre'
+    accordRythme: null,   // 'theo', 'hugo', ou 'neutre'
+    penseeAutre: null,    // 'theo', 'hugo', ou 'neutre'
+    rythme: null          // 'theo', 'hugo', ou 'neutre'
+  };
+}
+
+let choixJoueur = creerEtatChoix();
+
+function calculerScores() {
+  let scoreTheo = 0;
+  let scoreHugo = 0;
+
+  for (let cle in choixJoueur) {
+    if (choixJoueur[cle] === 'theo') scoreTheo++;
+    if (choixJoueur[cle] === 'hugo') scoreHugo++;
+  }
+
+  return { scoreTheo, scoreHugo };
+}
+
+function determinerFin(derniereCible = null) {
+  const { scoreTheo, scoreHugo } = calculerScores();
+
+  // Si on choisit Théo à la fin mais qu'on a accumulé au moins 2 points pour Hugo
+  if (derniereCible === 'theo' && scoreHugo >= 2) {
+    return FfinCelibataireRejeteTheo;
+  }
+
+  // Si on choisit Hugo à la fin mais qu'on a accumulé au moins 2 points pour Théo
+  if (derniereCible === 'hugo' && scoreTheo >= 2) {
+    return FfinCelibataireRejeteHugo;
+  }
+
+  if (scoreTheo > scoreHugo) {
+    return FfinTheo;
+  } else if (scoreHugo > scoreTheo) {
+    return FfinHugo;
+  } else {
+    // Égalité : si tu as hésité entre Théo et Hugo (score > 0), fin indécise ; sinon fin célibataire normale
+    if (scoreTheo > 0 || scoreHugo > 0) {
+      return FfinCelibataireIndecise;
+    }
+    return FfinCelibataire;
+  }
+}
+
+function estCompatibleAvec(cible) {
+  const { scoreTheo, scoreHugo } = calculerScores();
+
+  if (cible === 'hugo') {
+    return !(scoreTheo >= 2 || scoreTheo > scoreHugo);
+  }
+
+  if (cible === 'theo') {
+    return !(scoreHugo >= 2 || scoreHugo > scoreTheo);
+  }
+
+  return true;
+}
+        // écrire le JQuery ici
+        console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
+        // Fstop
+        var Fstop = function () {
+          $('audio').remove()
+        } //fin Fstop
+        $('#idStop').on('click', Fstop)
+
+        // Fplay
+        var Fplay = function (Pfile) {
+          var oAudio = $('<audio autoplay> <source src="' + Pfile + '"></audio>')
+          $('body').append(oAudio)
+        } //fin Fplay
+
+
+
+
+        // Debut de Fscene1 
+        let Fscene1 = function () { // début Fscene1
+          // Stopper le son 
+          Fstop()
+
+          var shtml = '<div>'
+          shtml += '<p>À Assas, les cours ne sont pas les seules histoires qui commencent…<p>'
+          shtml += '<hr/>'
+          shtml += '<center><img src="assas-love-logo.png"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Autrices' : function() { $('<div>Nora, Chloé, Irsana et Mathilde</div>').dialog() },
+            'Commencer 💗': function () { $(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove() }
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Assas Love',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene1
+
+
+
+
+        // Fscene2
+        let Fscene2 = function () { // Début Fscene2
+          // Stopper précedents sons
+          Fstop()
+          // Jouer son 
+          Fplay('clairon.mp3')
+
+          let shtml = '<div>'
+          shtml += '<p> Tu es désormais le personnage principal de ta propre histoire. Fais les bons choix et trouve le grand amour !<p>'
+          shtml += '<hr/>'
+          shtml += '<center><img src="acceptation.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            // Bouton recommence
+            'Précédent' : function() { $(this).on('dialogclose',Fscene1).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer': function () { $(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove() }
+    
+         
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Bienvenue à Assas !',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        } // fin Fscene2
+
+
+        // Invoquer Fscene1 pour démarrer le jeu
+     Fscene1()
+
+
+
+     // Debut de Fscene3
+        let Fscene3 = function () { // début Fscene3
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>C\'est enfin le grand jour ! Tu fais tes premiers pas à l\'université Paris-Panthéon-Assas et découvres ton nouvel environnement.</p>'
+
+          shtml += '<p>En consultant ton téléphone, tu reçois une invitation à une soirée étudiante ! Mais ton premier TD est demain et tu as encore du travail à préparer…</p>'
+
+          shtml += '<p>Alors, que décides-tu ?</p>'
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="soiree-invitation.png"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene2).dialog('close').dialog('destroy').remove()  } ,
+            'Travailler à la BU 📚' : function () {choixJoueur.soireeOuBu = 'hugo'; $(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove() },
+            'Aller à la soirée 💌': function () {choixJoueur.soireeOuBu = 'theo'; $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove() }
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'La rentrée',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene3
+
+
+
+
+        // Debut de Fscene4
+        let Fscene4 = function () { // début Fscene4
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>La musique résonne dans la salle et les étudiants profitent de la soirée dans une ambiance animée.</p>'
+          shtml += '<p>Un garçon souriant s\'approche de toi. Il se présente sous le nom de Théo, étudiant en L2 Économie-Gestion.</p>'
+          shtml += '<p>Très sociable, il engage facilement la conversation et te propose de passer la soirée avec lui.</p>'
+          shtml += '<p>Que décides-tu ?</p>'
+         
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="theo.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene3).dialog('close').dialog('destroy').remove()  } ,
+            'Rester avec Théo' : function () {choixJoueur.soireeOuBu = 'theo'; $(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove() },
+            'Discuter avec lui puis rentrer tôt': function () {choixJoueur.soireeOuBu = 'neutre'; $(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove() }
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'La soirée étudiante',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene4
+
+
+
+        // Debut de Fscene6
+        let Fscene6 = function () { // début Fscene6
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Tu décides de rester avec Théo. Vous passez la soirée à discuter, rire et faire connaissance. Sa bonne humeur rend le moment agréable et tu te sens rapidement à l\'aise avec lui.</p>'
+          shtml += '<p>Au fil de la soirée, vous vous rapprochez et échangez vos numéros avant de vous quitter.</p>'
+          shtml += '<p>Le lendemain, une nouvelle journée à Assas t\'attend...</p>'
+
+         
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="theo-par-terre.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene4).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () { $(this).on('dialogclose', Fscene8).dialog('close').dialog('destroy').remove() }
+            
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Rester avec Théo',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene6
+
+
+
+
+
+ // Debut de Fscene7
+        let Fscene7 = function () { // début Fscene7
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Tu décides de profiter encore un peu de la soirée avec Théo mais tu préfères ne pas rentrer trop tard.</p>'
+          shtml += '<p>Avant de partir, Théo te demande ton numéro. Vous échangez vos contacts et il te lance un sourire.</p>'
+          shtml += '<p>Sur le chemin du retour, tu reçois déjà un premier message de sa part...</p>'
+
+         
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="message-de-theo.png"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene4).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () { $(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove() }
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Rentrer tôt',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene7
+
+
+        // Debut de Fscene5
+        let Fscene5 = function () { // début Fscene5
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Tu décides finalement de te rendre à la bibliothèque pour préparer ton premier TD. Le calme règne dans la salle et les étudiants sont concentrés sur leurs révisions.</p>'
+          shtml += '<p>Après quelques minutes, tu sembles bloquer sur un exercice. Un étudiant assis à proximité remarque tes difficultés et te propose son aide.</p>'
+          shtml += '<p>Il se présente : Hugo Takahashi, étudiant en L3 Droit. Calme et attentif, il t\'explique comment aborder ton exercice.</p>'
+          shtml += '<p>Il te propose ensuite de prendre un café avec lui. Que décides-tu ?</p>'
+         
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="hugo.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene3).dialog('close').dialog('destroy').remove()  } ,
+            'Prendre le café avec Hugo' : function () {choixJoueur.soireeOuBu = 'hugo'; $(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove() },
+            'Faire une pause seule': function () {choixJoueur.soireeOuBu = 'neutre'; $(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove }
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'la bibliothèque universitaire',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene5
+
+ 
+ 
+ 
+ 
+ 
+        // Debut de Fscene9
+        let Fscene9 = function () { // début Fscene9
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Tu acceptes volontiers sa proposition. Autour d\'un café, Hugo t\'aide à terminer rapidement la préparation de ton TD.</p>'
+         
+          shtml += '<p>Une fois le travail terminé, vous prenez le temps de discuter. Tu découvres un garçon calme, attentionné et plutôt intéressant.</p>'
+          
+          shtml += '<p>Avant de partir, vous échangez vos numéros. Finalement, cette séance de révision s\'est révélée bien plus agréable que prévu !</p>'
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="hugo-cafe.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene5).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () { $(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove() }
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Le café avec Hugo',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene9
+
+
+
+
+// Debut de Fscene10
+        let Fscene10 = function () { // début Fscene10
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Tu remercies Hugo pour son aide, mais tu préfères continuer à travailler seule. Tu retournes à ton TD et te concentres sur tes exercices.</p>'
+         
+          shtml += '<p>Après quelques heures de travail, tu réussis finalement à terminer ta préparation.</p>'
+          
+          shtml += '<p>Avant de partir, Hugo te propose d\'échanger vos numéros pour pouvoir vous entraider à l\'occasion. Tu acceptes et enregistres son contact.</p>'
+
+          shtml += '<p>Une nouvelle journée à Assas t\'attend demain...</p>'
+
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="bu.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene5).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () { $(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove() }
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Faire une pause seule',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene10
+
+
+
+        // Debut de Fscene8
+        let Fscene8 = function () { // début Fscene8
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Le lendemain matin, tu arrives sur le campus avec quelques heures de sommeil en moins. Tu as passé une excellente soirée avec Théo, mais tu as dû rentrer assez tard et terminer ton TD dans la foulée. Autant dire que tu es épuisée !</p>'
+         
+          shtml += '<p>Entre deux cours, tu aperçois un étudiant tranquillement installé avec un café et quelques notes. Il remarque ta fatigue et te demande si tout va bien.</p>'
+          
+          shtml += '<p>Il se présente : Hugo Takahashi, étudiant en L3 Droit. . Calme et attentif, il se montre rapidement agréable. Vous discutez de vos études, de la vie à Assas et apprenez à vous connaître. Tu apprécies sa compagnie et le courant passe bien.</p>'
+
+          shtml += '<p>Avant de retourner en cours, vous échangez vos numéros pour garder contact.</p>'
+
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="hugo-rencontre.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene6).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () {
+    sceneRetour12 = Fscene8;
+    $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
+}
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Le lendemain de la soirée avec Théo',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene8
+
+
+
+        // Debut de Fscene11
+        let Fscene11 = function () { // début Fscene11
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Le lendemain matin, tu arrives sur le campus avec une légère fatigue, mais plutôt satisfaite. Tu as passé un bon moment avec Théo, tout en prenant le temps de rentrer suffisamment tôt pour terminer ton TD et te reposer.</p>'
+         
+          shtml += '<p>En attendant ton prochain cours, tu aperçois un étudiant installé avec un café et quelques notes. Il engage naturellement la conversation avec toi.</p>'
+          
+          shtml += '<p>Il se présente : Hugo Takahashi, étudiant en L3 Droit. . Calme et attentif, il se montre rapidement agréable. Vous discutez de vos études, de la vie à Assas et apprenez à vous connaître. Tu apprécies sa compagnie et le courant passe bien.</p>'
+
+          shtml += '<p>Avant de partir en cours, vous échangez vos numéros pour garder contact.</p>'
+
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="hugo-rencontre.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene7).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () {
+    sceneRetour12 = Fscene11;
+    $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();}
+}
+          oOption = {
+            buttons: oBouton,
+            title: 'Le lendemain de la soirée',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene11
+
+
+
+// Debut de Fscene13
+        let Fscene13 = function () { // début Fscene13
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Le lendemain matin, tu arrives sur le campus en pleine forme. Grâce à Hugo, tu as terminé rapidement la préparation de ton TD et tu as pu rentrer tôt pour te reposer.</p>'
+         
+          shtml += '<p>En traversant la cour, tu aperçois un groupe d\'étudiants qui plaisantent. L\'un d\'eux attire ton attention et vient spontanément te parler.</p>'
+          
+          shtml += '<p>Il se présente : Théo Laurent, étudiant en L2 Économie-Gestion. Sourire aux lèvres. Très vite, la conversation s\'installe. Vous plaisantez, apprenez à vous connaître et le courant passe naturellement entre vous.</p>'
+
+          shtml += '<p>Avant de vous quitter, vous échangez vos numéros.</p>'
+
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="theo-rencontre.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene9).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () {
+   sceneRetour12 = Fscene13;
+    $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();}
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Le lendemain du café avec Hugo',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene13
+
+
+
+
+        // Debut de Fscene14
+        let Fscene14 = function () { // début Fscene14
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Le lendemain matin, tu arrives sur le campus avec une légère fatigue. Tu as passé une bonne partie de la soirée à terminer ton TD seule, mais tu es fière d\'avoir réussi à tout préparer sans aide.</p>'
+         
+          shtml += '<p>En traversant la cour, tu aperçois un groupe d\'étudiants qui plaisantent. L\'un d\'eux attire ton attention et vient spontanément te parler.</p>'
+          
+          shtml += '<p>Il se présente : Théo Laurent, étudiant en L2 Économie-Gestion. Sourire aux lèvres, il te taquine gentiment sur ton sérieux. Très vite, la conversation s\'installe. Vous plaisantez, apprenez à vous connaître et le courant passe naturellement entre vous.</p>'
+
+          shtml += '<p>Vous discutez quelques minutes et, avant de revenir en cours, vous échangez vos numéros.</p>'
+
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="theo-rencontre.jpg"></center>'
+          shtml += '</div>'
+
+          oBouton = {
+            'Précédent' : function() { $(this).on('dialogclose',Fscene10).dialog('close').dialog('destroy').remove()  } ,
+            'Continuer' : function () {
+sceneRetour12 = Fscene14;
+    $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();}
+
+          }
+
+          oOption = {
+            buttons: oBouton,
+            title: 'Le lendemain du café avec Hugo',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene14
+
+
+
+
+
+// Debut de Fscene12
+        let Fscene12 = function () { // début Fscene12
+          // Stopper le son 
+          Fstop()
+
+          let shtml = '<div>'
+          shtml += '<p>Installée tranquillement en cours, tu essaies de rester concentrée sur les explications du professeur. Ton téléphone vibre soudainement : deux nouveaux messages viennent d\'arriver.</p>'
+         
+          shtml += '<p><strong>Hugo</strong> te propose de travailler ensemble à la BU demain, puis de prendre un café.</p>'
+
+          shtml += '<p><strong>Théo</strong>, quant à lui, t\'invite à sortir ce soir dans un bar avec de la musique.</p>'
+
+          shtml += '<p>Deux invitations, deux façons de passer du temps avec eux. Mais tu peux aussi choisir de garder ta soirée et ta journée de demain pour toi, te reposer et avancer dans tes révisions.</p>'
+
+          shtml += '<p><strong>Que décides-tu ?</strong></p>'
+
+          shtml += '<hr/>'
+          shtml += '<center><img src="messages.jpg"></center>'
+          shtml += '</div>'
+
+          // Dans Fscene12 :
+oBouton = {
+  'Précédent': function () {
+    $(this).on('dialogclose', sceneRetour12).dialog('close').dialog('destroy').remove();
+  },
+  'Sortir avec Théo': function () {
+    choixJoueur.invitations = 'theo';
+    $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
+  },
+  'Travailler avec Hugo': function () {
+    choixJoueur.invitations = 'hugo';
+    $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
+  },
+  'Rester seule': function () {
+    choixJoueur.invitations = 'neutre';
+    $(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove();
+  }
+}
+          oOption = {
+            buttons: oBouton,
+            title: 'En classe',
+            show: { effect: 'slide' }
+          }
+
+          $(shtml).dialog(oOption)
+        }// fin Fscene12
+
+
+
+
+
+// SORTIES & CONFESSIONS (SCÈNES 15, 16, 17)
+
+
+// Debut de Fscene15 (Sortir avec Théo)
+let Fscene15 = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Tu acceptes l\'invitation de Théo et le retrouves le soir même dans un bar animé, porté par une playlist entraînante.</p>';
+  shtml += '<p>Fidèle à son énergie, il enchaîne les anecdotes, te fait rire et te présente quelques connaissances avant de vous installer dans un coin un peu plus calme.</p>';
+  shtml += '<p>À mesure que la soirée avance, le rythme redescend : Théo avoue qu\'il bouge tout le temps pour ne pas s\'ennuyer ni se prendre la tête, mais qu\'il a parfois peur de ne pas être pris au sérieux quand ça compte vraiment.</p>';
+  shtml += '<p>Comment réagis-tu face à cette confidence ?</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="theo-bar.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
+    },
+    'Assumer l\'énergie de Théo': function () {
+      choixJoueur.ressenti = 'theo';
+      choixJoueur.accordRythme = 'theo';
+      $(this).on('dialogclose', FsceneAccordTheo).dialog('close').dialog('destroy').remove();
+    },
+    'Penser à Hugo': function () {
+      choixJoueur.ressenti = 'hugo';
+      choixJoueur.penseeAutre = 'hugo';
+      $(this).on('dialogclose', FscenePenseeHugo).dialog('close').dialog('destroy').remove();
+    },
+    'Garder tes distances': function () {
+      choixJoueur.ressenti = 'neutre';
+      choixJoueur.accordRythme = 'neutre';
+      sceneRetourRythme = Fscene15;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Au bar avec Théo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin Fscene15
+
+// Debut de Fscene16 (Travailler avec Hugo)
+let Fscene16 = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Tu retrouves Hugo à la bibliothèque universitaire pour avancer ensemble sur vos cours. Son organisation et ses explications claires te permettent de gagner du temps sans te mettre la pression.</p>';
+  shtml += '<p>Une fois votre session terminée, vous allez vous poser autour d\'un café au calme. La discussion s\'approfondit : Hugo confie qu\'il peut paraître distant au début, mais qu\'il est très attentif et présent dès qu\'il accorde sa confiance.</p>';
+  shtml += '<p>Comment réagis-tu face à cette confidence ?</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="hugo-bu-cafe.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
+    },
+    'Apprécier la fiabilité d\'Hugo': function () {
+      choixJoueur.ressenti = 'hugo';
+      choixJoueur.accordRythme = 'hugo';
+      $(this).on('dialogclose', FsceneAccordHugo).dialog('close').dialog('destroy').remove();
+    },
+    'Penser à Théo': function () {
+      choixJoueur.ressenti = 'theo';
+      choixJoueur.penseeAutre = 'theo';
+      $(this).on('dialogclose', FscenePenseeTheo).dialog('close').dialog('destroy').remove();
+    },
+    'Garder tes distances': function () {
+      choixJoueur.ressenti = 'neutre';
+      choixJoueur.accordRythme = 'neutre';
+      sceneRetourRythme = Fscene16;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Session BU et café avec Hugo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin Fscene16
+
+// Debut de Fscene17 (Rester seule)
+let Fscene17 = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Tu décides de décliner les deux invitations pour cette fois : tu préfères rentrer chez toi et finir tes devoirs tranquillement dans ton lit, au calme.</p>';
+  shtml += '<p>Une fois tes fiches bouclées, tu lances l\'épisode suivant de ta série préférée et tu t\'accordes un vrai moment de repos, loin du rythme effréné des premiers jours à Assas.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="lit.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
+    },
+    'Réfléchir à ton rythme': function () {
+      choixJoueur.ressenti = 'neutre';
+      sceneRetourRythme = Fscene17;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    },
+    'Terminer sur ta soirée': function () {
+      choixJoueur.ressenti = 'neutre';
+      sceneRetourFin = Fscene17;
+      $(this).on('dialogclose', determinerFin(null)).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Soirée solo et repos',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin Fscene17
+
+
+
+// SCÈNES D'ACCORD AVEC LE RYTHME & PENSÉE À L'AUTRE
+
+// Accord avec le rythme de Théo (+1 point déjà ajouté dans Fscene15)
+let FsceneAccordTheo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>En écoutant Théo, tu réalises que tu es en phase avec ce rythme vivant, spontané et plein de rires qui te change les idées.</p>';
+  shtml += '<p>Tu sens que cette énergie te correspond sur le moment, et tu as envie de voir jusqu\'où cet élan vous porte.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="theo-bar.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
+    },
+    'Continuer avec Théo': function () {
+      choixJoueur.accordRythme = 'theo';
+      sceneRetourFin = FsceneAccordTheo;
+      $(this).on('dialogclose', determinerFin('theo')).dialog('close').dialog('destroy').remove();
+   },
+     'Réfléchir à ton rythme': function () {
+      choixJoueur.penseeAutre = 'neutre';
+      sceneRetourRythme = FsceneAccordTheo;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Sur le rythme de Théo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin FsceneAccordTheo
+
+// Accord avec le rythme d'Hugo (+1 point déjà ajouté dans Fscene16)
+let FsceneAccordHugo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>En écoutant Hugo, tu réalises que tu apprécies ce rythme posé, fiable et attentif qui t\'aide à avancer sereinement à Assas.</p>';
+  shtml += '<p>Tu te sens à l\'aise dans cette présence calme et sincère, et tu as envie d\'approfondir ce lien.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="hugo-bu-cafe.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
+    },
+    'Continuer avec Hugo': function () {
+      choixJoueur.accordRythme = 'hugo';
+      sceneRetourFin = FsceneAccordHugo;
+      $(this).on('dialogclose', determinerFin('hugo')).dialog('close').dialog('destroy').remove();},
+     'Réfléchir à ton rythme': function () {
+      choixJoueur.penseeAutre = 'neutre';
+      sceneRetourRythme = FsceneAccordHugo;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Sur le rythme d\'Hugo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin FsceneAccordHugo
+
+// Quand tu es avec Théo mais que tu penses à Hugo (+1 point Hugo déjà ajouté dans Fscene15)
+let FscenePenseeHugo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Malgré l\'ambiance animée du bar avec Théo, tes pensées dérivent vers Hugo, son calme et sa façon attentive de t\'écouter.</p>';
+  shtml += '<p>Tu te demandes si ce n\'est pas ce cadre plus posé que tu recherches au fond, avant de trancher sur la suite.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="hugo-rencontre.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
+    },
+    'Réfléchir à ton rythme': function () {
+      choixJoueur.penseeAutre = 'hugo';
+      sceneRetourRythme = FscenePenseeHugo;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Une pensée pour Hugo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin FscenePenseeHugo
+
+// Quand tu es avec Hugo mais que tu penses à Théo (+1 point Théo déjà ajouté dans Fscene16)
+let FscenePenseeTheo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Malgré le calme du café avec Hugo, tu repenses à l\'énergie spontanée de Théo, à ses blagues et à l\'entrain qu\'il met dans chaque moment.</p>';
+  shtml += '<p>Tu sens que les deux univers te font réfléchir, et tu prends un instant pour faire le point sur ton rythme.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="theo-rencontre.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
+    },
+    'Réfléchir à ton rythme': function () {
+      choixJoueur.penseeAutre = 'theo';
+      sceneRetourRythme = FscenePenseeTheo;
+      $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Une pensée pour Théo',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin FscenePenseeTheo
+
+// ==========================================
+// RÉFLEXION SUR LE RYTHME
+// ==========================================
+
+let FsceneRythme = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Tu prends un moment pour te demander quel rythme tu préfères vraiment suivre en réalité.</p>';
+  shtml += '<p>Préfères-tu une vie étudiante vivante avec plein de soirées et un partenaire bien sociable comme Théo, une vie étudiante studieuse avec un partenaire qui t\'aide dans tes études comme Hugo, ou une vie simple seule pour profiter pleinement de ton temps ?</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="reflexion.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourRythme || Fscene17).dialog('close').dialog('destroy').remove();
+    },
+    'Vie vivante et sociable avec Théo': function () {
+      choixJoueur.rythme = 'theo';
+      sceneRetourFin = FsceneRythme;
+      $(this).on('dialogclose', determinerFin('theo')).dialog('close').dialog('destroy').remove();
+    },
+    'Vie studieuse et posée avec Hugo': function () {
+      choixJoueur.rythme = 'hugo';
+      sceneRetourFin = FsceneRythme;
+      $(this).on('dialogclose', determinerFin('hugo')).dialog('close').dialog('destroy').remove();
+    },
+    'Vie simple, seule à ton rythme': function () {
+      choixJoueur.rythme = 'neutre';
+      sceneRetourFin = FsceneRythme;
+      $(this).on('dialogclose', determinerFin(null)).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Quel rythme préfères-tu ?',
+    show: { effect: 'slide' }
+  };
+
+  $(shtml).dialog(oOption);
+}; // fin FsceneRythme
+
+
+
+
+
+
+
+// TOUTES LES FINS DU JEU
+
+
+
+let FfinTheo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Après avoir pesé le pour et le contre sur le rythme que tu veux suivre, tu pousses la porte du bar et retrouves Théo au milieu d\'une ambiance vibrante et chaleureuse.</p>';
+  shtml += '<p>En acceptant l\'énergie de Théo, tu as choisi de ne pas mettre de barrières face à ce qui te faisait vibrer dès les premiers jours.</p>';
+  shtml += '<p>Sous ses blagues rapides, sa musique et ses invitations improvisées, tu as découvert quelqu\'un qui redoute surtout de passer à côté de l\'instant présent — et qui s\'attache plus fort qu\'il ne le montre quand il sent qu\'on le comprend vraiment.</p>';
+  shtml += '<p>À travers les journées d\'amphi, les fous rires qui débordent sur les TD et les discussions plus calmes en fin de soirée, vous trouvez un équilibre : toi qui lui donnes de l\'ancrage, lui qui te rappelle de souffler et de rire de tout.</p>';
+  shtml += '<p><strong>Fin – Théo :</strong> une histoire vive, drôle et pleine de mouvement, où l\'élan du début devient une vraie complicité.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-theo.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneAccordTheo).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = { buttons: oBouton, title: 'Fin – Théo', show: { effect: 'slide' } };
+  $(shtml).dialog(oOption);
+};
+
+
+
+
+let FfinHugo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+   shtml += '<p>Après avoir pesé le pour et le contre sur le rythme que tu veux suivre, tu pousses la porte de la BU et retrouves Hugo au milieu d\'une ambiance calme et studieuse.</p>';
+  shtml += '<p>En choisissant le rythme d\'Hugo, tu as misé sur ce qui ne fait pas de bruit mais qui tient dans la durée : la présence, l\'écoute et la cohérence.</p>';
+  shtml += '<p>Derrière sa réserve des premiers instants et la rigueur avec laquelle il aborde ses études, tu as découvert une attention discrète mais constante — celle d\'un garçon qui observe, retient les petits détails et s\'engage pleinement une fois sa confiance donnée.</p>';
+  shtml += '<p>Entre deux sessions à la bibliothèque, des cafés où l\'on refait le monde sans se presser et des silences qui n\'ont rien de gênant, quelque chose de solide s\'installe naturellement entre vous.</p>';
+  shtml += '<p><strong>Fin – Hugo :</strong> une relation calme, sincère et profonde, construite sur la confiance réciproque et le respect du temps qui passe.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-hugo.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneAccordHugo).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = { buttons: oBouton, title: 'Fin – Hugo', show: { effect: 'slide' } };
+  $(shtml).dialog(oOption);
+};
+
+
+
+
+let FfinCelibataire = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Plutôt que de te laisser entraîner par le rythme de l\'un ou de l\'autre, tu as choisi d\'écouter le tien.</p>';
+  shtml += '<p>La première année à Assas bouscule déjà assez d\'habitudes, entre les nouveaux cours, les rencontres, la fatigue et l\'envie de trouver sa place pour que tu t\'autorises à ne pas brûler les étapes.</p>';
+  shtml += '<p>Tu gardes de belles rencontres, des souvenirs partagés et une lucidité précieuse sur ce que tu recherches vraiment, sans avoir à te forcer ni à te justifier.</p>';
+  shtml += '<p><strong>Fin – Célibataire :</strong> tu fais de ta première année à Assas ton espace de liberté, de découverte et d\'équilibre, à ton propre rythme.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-celibataire.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = { buttons: oBouton, title: 'Fin – Célibataire', show: { effect: 'slide' } };
+  $(shtml).dialog(oOption);
+};
+
+
+
+
+
+let FfinCelibataireRejeteTheo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Après avoir pesé le pour et le contre sur le rythme que tu veux suivre, tu pousses la porte du bar et retrouves Théo au milieu d\'une ambiance vibrante et chaleureuse.</p>';
+  shtml += '<p>Tu essaies de te rallier à l\'énergie de Théo et de lui montrer que tu es prête à jouer le jeu avec lui, mais son regard reste un peu en retrait.</p>';
+  shtml += '<p>Malgré son côté décontracté, il a remarqué que tes choix t\'ont souvent portée ailleurs vers un autre rythme, d\'autres priorités et il préfère être honnête plutôt que de faire semblant : <em>« J\'apprécie vraiment les moments qu\'on a partagés, mais j\'ai senti qu\'on n\'était pas vraiment sur la même longueur d\'onde. Je préfère qu\'on en reste là. »</em></p>';
+  shtml += '<p>Le moment pique un peu l\'orgueil, mais il a au moins le mérite de la clarté : tu comprends que l\'élan ne se décrète pas après coup quand les signaux ont été dispersés.</p>';
+  shtml += '<p><strong>Fin – Célibataire :</strong> tu repars seule, avec une leçon de clarté et l\'envie de tracer ta route à Assas sans te précipiter.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-rejete-theo.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = { buttons: oBouton, title: 'Fin – Célibataire (Rejetée par Théo)', show: { effect: 'slide' } };
+  $(shtml).dialog(oOption);
+};
+
+
+
+
+let FfinCelibataireRejeteHugo = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Après avoir pesé le pour et le contre sur le rythme que tu veux suivre, tu pousses la porte de la BU et retrouves Hugo au milieu d\'une ambiance calme et studieuse.</p>';
+  shtml += '<p>Tu tentes de te tourner vers Hugo et d\'ancrer ta démarche dans son calme, mais il t\'écoute avec une franchise tranquille qui ne laisse pas de place au doute.</p>';
+  shtml += '<p>Parce qu\'il est observateur et attaché à la cohérence, il a bien vu que tu avais surtout suivi l\'élan de Théo et la spontanéité de ses sorties : <em>« Je n\'ai rien contre toi, au contraire, mais vu comment tu as surtout suivi Théo, je ne pense pas qu\'on cherche la même chose au même moment. »</em></p>';
+  shtml += '<p>Il n\'y a ni reproche dur ni rancœur, seulement le constat lucide que vos trajectoires ne se sont pas rejointes au bon endroit.</p>';
+  shtml += '<p><strong>Fin – Célibataire :</strong> tu avances seule à Assas, lucide sur tes envies et libre de construire la suite à ta façon.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-rejete-hugo.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = { buttons: oBouton, title: 'Fin – Célibataire (Rejetée par Hugo)', show: { effect: 'slide' } };
+  $(shtml).dialog(oOption);
+};
+
+
+
+
+
+let FfinCelibataireIndecise = function () {
+  Fstop();
+
+  let shtml = '<div>';
+  shtml += '<p>Entre la spontanéité entraînante de Théo et la présence calme et rassurante d\'Hugo, tu as senti les deux élans tirer dans des directions différentes sans arriver à trancher vraiment.</p>';
+  shtml += '<p>À force d\'hésiter et de peser le pour et le contre, tu réalises qu\'un choix fait à moitié ou sous le coup de l\'indécision ne serait juste ni pour eux ni pour toi.</p>';
+  shtml += '<p>Plutôt que de te forcer à décider dans l\'urgence de cette rentrée à Assas, tu choisis de te laisser du temps, d\'observer ce qui te correspond vraiment et d\'avancer sans te mettre la pression.</p>';
+  shtml += '<p><strong>Fin – Célibataire (Indécision) :</strong> tu restes libre et à l\'écoute de tes vraies envies, le temps de savoir ce que tu veux vraiment.</p>';
+  shtml += '<hr/>';
+  shtml += '<center><img src="fin-celibataire-indecise.jpg"></center>';
+  shtml += '</div>';
+
+  oBouton = {
+    'Précédent': function () {
+      $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
+    },
+    'Rejouer': function () {
+      choixJoueur = creerEtatChoix();
+      $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
+    }
+  };
+
+  oOption = {
+    buttons: oBouton,
+    title: 'Fin – Célibataire',
+    show: { effect: 'slide' }
+  };
+  $(shtml).dialog(oOption);
+}; // fin FfinCelibataireIndecise
+
+    
+
+
+})// fin du JQuery
+
+  </script>
+</body>
+
+</html>
