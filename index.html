@@ -21,85 +21,35 @@
 
 
 <body>
+<p><button id="idStop">Stop</button></p>
 
   <script>
-    $(document).ready(
-      function () {
-        let sceneRetour12 = null;
-        let sceneRetourRythme = null;
-        let sceneRetourFin = null;
+   $(document).ready(function () {
+  let score = 0;
+  let choixFinal = 0; // 1 = tente Théo à la fin, -1 = tente Hugo à la fin
 
-        let jslargeur = 500
-        let monscoreHugo
-        let monscoreThheo
+  let Ffin = function () {
+    // Choisit Théo à la fin alors que son score penchait pour Hugo (< 0)
+    if (choixFinal === 1 && score < 0) {
+      FfinRejeteTheo();
+      return;
+    }
 
-        // a chaque bouton ajoute par simplement deux scores prohugo protheo
-        // suppr précédent
+    // Choisit Hugo à la fin alors que son score penchait pour Théo (> 0)
+    if (choixFinal === -1 && score > 0) {
+      FfinRejeteHugo();
+      return;
+    }
 
-        function creerEtatChoix() {
-          return {
-            soireeOuBu: null,     // 'theo', 'hugo', ou 'neutre'
-            invitations: null,    // 'theo', 'hugo', ou 'neutre'
-            ressenti: null,       // 'theo', 'hugo', ou 'neutre'
-            accordRythme: null,   // 'theo', 'hugo', ou 'neutre'
-            penseeAutre: null,    // 'theo', 'hugo', ou 'neutre'
-            rythme: null          // 'theo', 'hugo', ou 'neutre'
-          };
-        }
-
-        let choixJoueur = creerEtatChoix();
-
-        function calculerScores() {
-          let scoreTheo = 0;
-          let scoreHugo = 0;
-
-          for (let cle in choixJoueur) {
-            if (choixJoueur[cle] === 'theo') scoreTheo++;
-            if (choixJoueur[cle] === 'hugo') scoreHugo++;
-          }
-
-          return {scoreTheo, scoreHugo};
-        }
-
-        function determinerFin(derniereCible = null) {
-          const {scoreTheo, scoreHugo} = calculerScores();
-
-          // Si on choisit Théo à la fin mais qu'on a accumulé au moins 2 points pour Hugo
-          if (derniereCible === 'theo' && scoreHugo >= 2) {
-            return FfinCelibataireRejeteTheo;
-          }
-
-          // Si on choisit Hugo à la fin mais qu'on a accumulé au moins 2 points pour Théo
-          if (derniereCible === 'hugo' && scoreTheo >= 2) {
-            return FfinCelibataireRejeteHugo;
-          }
-
-          if (scoreTheo > scoreHugo) {
-            return FfinTheo;
-          } else if (scoreHugo > scoreTheo) {
-            return FfinHugo;
-          } else {
-            // Égalité : si tu as hésité entre Théo et Hugo (score > 0), fin indécise ; sinon fin célibataire normale
-            if (scoreTheo > 0 || scoreHugo > 0) {
-              return FfinCelibataireIndecise;
-            }
-            return FfinCelibataire;
-          }
-        }
-
-        function estCompatibleAvec(cible) {
-          const {scoreTheo, scoreHugo} = calculerScores();
-
-          if (cible === 'hugo') {
-            return !(scoreTheo >= 2 || scoreTheo > scoreHugo);
-          }
-
-          if (cible === 'theo') {
-            return !(scoreHugo >= 2 || scoreHugo > scoreTheo);
-          }
-
-          return true;
-        }
+    // Sinon, fin selon le score
+    if (score > 0) {
+      FfinTheo();
+    } else if (score < 0) {
+      FfinHugo();
+    } else {
+      FfinCelibataireEgalite();
+    }
+  }
         // écrire le JQuery ici
         console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
        
@@ -162,8 +112,7 @@ let FcontinueZIK = function () {
           FplayZIK()
         
           Fstop()
-  
-          Fplay('assas-hall.mp3')
+
 
           var shtml = '<div>'
           shtml += '<p>À Assas, les cours ne sont pas les seules histoires qui commencent…<p>'
@@ -190,8 +139,6 @@ let FcontinueZIK = function () {
 
         // Fscene2
         let Fscene2 = function () { // Début Fscene2
-          // Jouer musique de fond
-          FplayZIK()
           // Stopper précedents sons
           Fstop()
           // Jouer son 
@@ -205,8 +152,7 @@ let FcontinueZIK = function () {
 
           oBouton = {
             // Bouton recommence
-            'Précédent': function () {$(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove()},
-            'Continuer': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()}
+        'Continuer': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()}
 
 
           }
@@ -228,7 +174,6 @@ let FcontinueZIK = function () {
 
         // Debut de Fscene3
         let Fscene3 = function () { // début Fscene3
-       FplayZIK()
           // Stopper le son 
           Fstop()
            // Jouer son 
@@ -246,9 +191,9 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove()},
-            'Travailler à la BU 📚': function () {choixJoueur.soireeOuBu = 'hugo'; $(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()},
-            'Aller à la soirée 💌': function () {choixJoueur.soireeOuBu = 'theo'; $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()}
+           
+            'Travailler à la BU 📚': function () { score = score - 1 ; $(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()},
+            'Aller à la soirée 💌': function () { score = score + 1 ; $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()}
           }
 
           oOption = {
@@ -265,8 +210,7 @@ let FcontinueZIK = function () {
 
         // Debut de Fscene4
         let Fscene4 = function () { // début Fscene4
-         // Jouer musique de fond
-         FplayZIK()
+        
           // Stopper le son 
           Fstop()
  // Jouer son 
@@ -283,9 +227,9 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()},
-            'Rester avec Théo': function () { monscoreThheo+=1; /*.soireeOuBu = 'theo';*/ $(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove()},
-            'Discuter avec lui puis rentrer tôt': function () {choixJoueur.soireeOuBu = 'neutre'; $(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()}
+          
+            'Rester avec Théo': function () { score = score + 1; $(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove()},
+            'Discuter avec lui puis rentrer tôt': function () { score = score - 1 ; $(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()}
           }
 
           oOption = {
@@ -317,7 +261,7 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()},
+           
             'Continuer': function () {$(this).on('dialogclose', Fscene8).dialog('close').dialog('destroy').remove()}
 
           }
@@ -353,7 +297,7 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()},
+           
             'Continuer': function () {$(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove()}
 
           }
@@ -386,9 +330,9 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()},
-            'Prendre le café avec Hugo': function () {choixJoueur.soireeOuBu = 'hugo'; $(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove()},
-            'Faire une pause seule': function () {choixJoueur.soireeOuBu = 'neutre'; $(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove}
+            
+            'Prendre le café avec Hugo': function () { score = score - 1 ; $(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove()},
+            'Faire une pause seule': function () { score = score + 1 ; $(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove}
           }
 
           oOption = {
@@ -423,7 +367,7 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()},
+            
             'Continuer': function () {$(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()}
 
           }
@@ -461,7 +405,7 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()},
+           
             'Continuer': function () {$(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove()}
 
           }
@@ -497,11 +441,8 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove()},
-            'Continuer': function () {
-              sceneRetour12 = Fscene8;
-              $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
-            }
+            
+            'Continuer': function () {$(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();}
 
           }
 
@@ -536,9 +477,9 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()},
+            
             'Continuer': function () {
-              sceneRetour12 = Fscene11;
+             
               $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
             }
           }
@@ -573,9 +514,9 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove()},
+           
             'Continuer': function () {
-              sceneRetour12 = Fscene13;
+              
               $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
             }
 
@@ -613,9 +554,8 @@ let FcontinueZIK = function () {
           shtml += '</div>'
 
           oBouton = {
-            'Précédent': function () {$(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove()},
-            'Continuer': function () {
-              sceneRetour12 = Fscene14;
+             'Continuer': function () {
+              
               $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
             }
 
@@ -656,19 +596,17 @@ let FcontinueZIK = function () {
 
           // Dans Fscene12 :
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', sceneRetour12).dialog('close').dialog('destroy').remove();
-            },
+            
             'Sortir avec Théo': function () {
-              choixJoueur.invitations = 'theo';
+               score = score + 1 ;
               $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
             },
             'Travailler avec Hugo': function () {
-              choixJoueur.invitations = 'hugo';
+               score = score - 1 ;
               $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
             },
             'Rester seule': function () {
-              choixJoueur.invitations = 'neutre';
+              
               $(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove();
             }
           }
@@ -702,24 +640,17 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
-            },
+            
             'Assumer l\'énergie de Théo': function () {
-              choixJoueur.ressenti = 'theo';
-              choixJoueur.accordRythme = 'theo';
+               score = score + 2 ;
               $(this).on('dialogclose', FsceneAccordTheo).dialog('close').dialog('destroy').remove();
             },
             'Penser à Hugo': function () {
-              choixJoueur.ressenti = 'hugo';
-              choixJoueur.penseeAutre = 'hugo';
+              score = score - 2 ;
               $(this).on('dialogclose', FscenePenseeHugo).dialog('close').dialog('destroy').remove();
             },
             'Garder tes distances': function () {
-              choixJoueur.ressenti = 'neutre';
-              choixJoueur.accordRythme = 'neutre';
-              sceneRetourRythme = Fscene15;
-              $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+             $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
             }
           };
 
@@ -745,23 +676,16 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
-            },
+            
             'Apprécier la fiabilité d\'Hugo': function () {
-              choixJoueur.ressenti = 'hugo';
-              choixJoueur.accordRythme = 'hugo';
+               score = score - 2 ;
               $(this).on('dialogclose', FsceneAccordHugo).dialog('close').dialog('destroy').remove();
             },
             'Penser à Théo': function () {
-              choixJoueur.ressenti = 'theo';
-              choixJoueur.penseeAutre = 'theo';
+               score = score - 2 ;
               $(this).on('dialogclose', FscenePenseeTheo).dialog('close').dialog('destroy').remove();
             },
             'Garder tes distances': function () {
-              choixJoueur.ressenti = 'neutre';
-              choixJoueur.accordRythme = 'neutre';
-              sceneRetourRythme = Fscene16;
               $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
             }
           };
@@ -787,18 +711,11 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove();
-            },
-            'Réfléchir à ton rythme': function () {
+            
+            'Continuer': function () {
               choixJoueur.ressenti = 'neutre';
-              sceneRetourRythme = Fscene17;
+            
               $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
-            },
-            'Terminer sur ta soirée': function () {
-              choixJoueur.ressenti = 'neutre';
-              sceneRetourFin = Fscene17;
-              $(this).on('dialogclose', determinerFin(null)).dialog('close').dialog('destroy').remove();
             }
           };
 
@@ -827,17 +744,9 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
-            },
-            'Continuer avec Théo': function () {
-              choixJoueur.accordRythme = 'theo';
-              sceneRetourFin = FsceneAccordTheo;
-              $(this).on('dialogclose', determinerFin('theo')).dialog('close').dialog('destroy').remove();
-            },
-            'Réfléchir à ton rythme': function () {
-              choixJoueur.penseeAutre = 'neutre';
-              sceneRetourRythme = FsceneAccordTheo;
+           
+            'Continuer': function () {
+            
               $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
             }
           };
@@ -851,7 +760,7 @@ let FcontinueZIK = function () {
           $(shtml).dialog(oOption);
         }; // fin FsceneAccordTheo
 
-        // Accord avec le rythme d'Hugo (+1 point déjà ajouté dans Fscene16)
+        // Accord avec le rythme d'Hugo
         let FsceneAccordHugo = function () {
           Fstop();
 
@@ -863,18 +772,10 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
-            },
-            'Continuer avec Hugo': function () {
-              choixJoueur.accordRythme = 'hugo';
-              sceneRetourFin = FsceneAccordHugo;
-              $(this).on('dialogclose', determinerFin('hugo')).dialog('close').dialog('destroy').remove();
-            },
-            'Réfléchir à ton rythme': function () {
-              choixJoueur.penseeAutre = 'neutre';
-              sceneRetourRythme = FsceneAccordHugo;
-              $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+           
+        
+            'Continuer': function () {
+             $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
 
             }
           };
@@ -888,7 +789,7 @@ let FcontinueZIK = function () {
           $(shtml).dialog(oOption);
         }; // fin FsceneAccordHugo
 
-        // Quand tu es avec Théo mais que tu penses à Hugo (+1 point Hugo déjà ajouté dans Fscene15)
+        // Quand tu es avec Théo mais que tu penses à Hugo 
         let FscenePenseeHugo = function () {
           Fstop();
 
@@ -900,12 +801,9 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove();
-            },
-            'Réfléchir à ton rythme': function () {
-              choixJoueur.penseeAutre = 'hugo';
-              sceneRetourRythme = FscenePenseeHugo;
+           
+            'Continuer': function () {
+             
               $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
             }
           };
@@ -919,7 +817,7 @@ let FcontinueZIK = function () {
           $(shtml).dialog(oOption);
         }; // fin FscenePenseeHugo
 
-        // Quand tu es avec Hugo mais que tu penses à Théo (+1 point Théo déjà ajouté dans Fscene16)
+        // Quand tu es avec Hugo mais que tu penses à Théo 
         let FscenePenseeTheo = function () {
           Fstop();
 
@@ -931,13 +829,9 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove();
-            },
-            'Réfléchir à ton rythme': function () {
-              choixJoueur.penseeAutre = 'theo';
-              sceneRetourRythme = FscenePenseeTheo;
-              $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
+           
+            'Continuer': function () {
+            $(this).on('dialogclose', FsceneRythme).dialog('close').dialog('destroy').remove();
             }
           };
 
@@ -965,23 +859,19 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', sceneRetourRythme || Fscene17).dialog('close').dialog('destroy').remove();
-            },
+            
             'Vie vivante et sociable avec Théo': function () {
-              choixJoueur.rythme = 'theo';
-              sceneRetourFin = FsceneRythme;
-              $(this).on('dialogclose', determinerFin('theo')).dialog('close').dialog('destroy').remove();
+             
+             choixFinal = + 1;
+              $(this).on('dialogclose', Ffin).dialog('close').dialog('destroy').remove();
             },
             'Vie studieuse et posée avec Hugo': function () {
-              choixJoueur.rythme = 'hugo';
-              sceneRetourFin = FsceneRythme;
-              $(this).on('dialogclose', determinerFin('hugo')).dialog('close').dialog('destroy').remove();
+          
+              choixFinal = -1;
+              $(this).on('dialogclose', Ffin).dialog('close').dialog('destroy').remove();
             },
             'Vie simple, seule à ton rythme': function () {
-              choixJoueur.rythme = 'neutre';
-              sceneRetourFin = FsceneRythme;
-              $(this).on('dialogclose', determinerFin(null)).dialog('close').dialog('destroy').remove();
+              $(this).on('dialogclose', FfinCelibataire).dialog('close').dialog('destroy').remove();
             }
           };
 
@@ -1018,11 +908,10 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', sceneRetourFin || FsceneAccordTheo).dialog('close').dialog('destroy').remove();
-            },
+            
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+             score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
@@ -1048,11 +937,10 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', sceneRetourFin || FsceneAccordHugo).dialog('close').dialog('destroy').remove();
-            },
+            
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+             score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
@@ -1077,11 +965,10 @@ let FcontinueZIK = function () {
           shtml += '</div>';
 
           oBouton = {
-            'Précédent': function () {
-              $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
-            },
+           
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+              score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
@@ -1094,7 +981,7 @@ let FcontinueZIK = function () {
 
 
 
-        let FfinCelibataireRejeteTheo = function () {
+        let FfinRejeteTheo = function () {
           Fstop();
 
           let shtml = '<div>';
@@ -1112,7 +999,8 @@ let FcontinueZIK = function () {
               $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
             },
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+            score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
@@ -1124,7 +1012,7 @@ let FcontinueZIK = function () {
 
 
 
-        let FfinCelibataireRejeteHugo = function () {
+        let FfinRejeteHugo = function () {
           Fstop();
 
           let shtml = '<div>';
@@ -1142,7 +1030,8 @@ let FcontinueZIK = function () {
               $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
             },
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+              score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
@@ -1155,7 +1044,7 @@ let FcontinueZIK = function () {
 
 
 
-        let FfinCelibataireIndecise = function () {
+        let FfinCelibataireEgalite = function () {
           Fstop();
 
           monscoreHugo = 0
@@ -1174,7 +1063,8 @@ let FcontinueZIK = function () {
               $(this).on('dialogclose', sceneRetourFin || FsceneRythme).dialog('close').dialog('destroy').remove();
             },
             'Rejouer': function () {
-              choixJoueur = creerEtatChoix();
+            score = 0;
+            choixFinal = 0;
               $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove();
             }
           };
