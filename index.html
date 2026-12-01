@@ -22,8 +22,6 @@
 
 <body>
 
-  <p><button id="idStop">Stop</button></p>
-
   <script>
     $(document).ready(
       function () {
@@ -106,10 +104,11 @@
         console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
        
         // Fplay
-        let Fplay = function (Pfile) {  // Début fonction Fplay
-          let oAudio = $('<audio id="idZIK" loop autoplay> <source src="ambiance.mp3"> </audio>')
-          $('body').append(oAudio)
-        } //fin Fplay
+let Fplay = function (Pfile) {
+  Fstop()
+  let oAudio = $('<audio id="idFX" autoplay><source src="' + Pfile + '"></audio>')
+  $('body').append(oAudio)
+} //fin Fplay
 
         // Fstop
         let Fstop = function () {
@@ -119,67 +118,52 @@
 
 
 
-        // FstopZIK
-        let FstopZIK = function () {
-          // Début fonction FstopZIK
-$('#idBTzik').remove()
-$('#idZIK').remove()
+       // FplayZIK
+let FplayZIK = function () {
+  if ($('#idZIK').length === 0) {
+    let oAudio = $('<audio autoplay loop id="idZIK"><source src="ambiance.mp3"></audio>')
+    $('body').append(oAudio)
+    $('#idBTzik').remove()
+    let oBT = $('<button id="idBTzik">Stop</button>')
+    $('body').append(oBT)
+    oBT.on('click', FpauseZIK)
+  }
+}
 
 
+         //fin FstopZIK
 
+       // FpauseZIK
+let FpauseZIK = function () {
+  let oAudio = $('#idZIK')
+  let jsAudio = oAudio[0]
+  jsAudio.pause()
+  $('#idBTzik').remove()
+  let oBT = $('<button id="idBTzik">Play</button>')
+  $('body').append(oBT)
+  oBT.on('click', FcontinueZIK)
+}
 
-        } //fin FstopZIK
-
-        // FcontinueZIK
-        let FcontinueZIK = function () { // Début fonction FcontinueZIK
-let oAudio = $('#idZIK')
-let jsAudio=oAudio[0]
-jsAudio.play()
-$('#idBTzik').remove()
-let oBT = $('<button id="idBTzik">Pause</button>')
-$('body').append(oBT)
-oBT.on('click', FpauseZIK)
-
-
-        } //fin FcontinueZIK
-
-        // FpauseZIK
-        let FpauseZIK = function () { // Début fonction FplayZIK
-
-
-          let oAudio = $('#idZIK')
-          let jsAudio = oAudio[0]
-          jsAudio.pause()
-          $('#idBTzik').remove()
-          let oBT = $('<button id="idBTzik">Continue</button>')
-          $('body').append(oBT)
-          oBT.on('click', FcontinueZIK)
-
-        } //fin FpauseZIK
-
-
-        // FplayZIK
-        let FplayZIK = function () { // Début fonction FplayZIK
-          let oAudio = $('<audio autoplay loop id="idZIK"><source src="zikFond.mp3"></audio>')
-          $('body').append(oAudio)
-          $('#idBTzik').remove()
-          let oBT = $('<button id="idBTzik">Pause</button>')
-          $('body').append(oBT)
-          oBT.on('click', FpauseZIK)
-
-
-
-        } //fin FplayZIK
+// FcontinueZIK
+let FcontinueZIK = function () {
+  let oAudio = $('#idZIK')
+  let jsAudio = oAudio[0]
+  jsAudio.play()
+  $('#idBTzik').remove()
+  let oBT = $('<button id="idBTzik">Stop</button>')
+  $('body').append(oBT)
+  oBT.on('click', FpauseZIK)
+} //fin FplayZIK
 
 
 
         // Debut de Fscene1 
         let Fscene1 = function () { // début Fscene1
-         
-          // Stopper le son 
+          FplayZIK()
+        
           Fstop()
   
-
+          Fplay('assas-hall.mp3')
 
           var shtml = '<div>'
           shtml += '<p>À Assas, les cours ne sont pas les seules histoires qui commencent…<p>'
@@ -206,8 +190,8 @@ oBT.on('click', FpauseZIK)
 
         // Fscene2
         let Fscene2 = function () { // Début Fscene2
-          // Jouer musique de fond, invoquer FstopZIK
-FstopZIK()
+          // Jouer musique de fond
+          FplayZIK()
           // Stopper précedents sons
           Fstop()
           // Jouer son 
@@ -244,7 +228,7 @@ FstopZIK()
 
         // Debut de Fscene3
         let Fscene3 = function () { // début Fscene3
-       
+       FplayZIK()
           // Stopper le son 
           Fstop()
            // Jouer son 
@@ -281,8 +265,8 @@ FstopZIK()
 
         // Debut de Fscene4
         let Fscene4 = function () { // début Fscene4
-         // Jouer musique de fond, invoquer FstopZIK
-FstopZIK()
+         // Jouer musique de fond
+         FplayZIK()
           // Stopper le son 
           Fstop()
  // Jouer son 
